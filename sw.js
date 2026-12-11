@@ -2,7 +2,7 @@
 //
 // À chaque mise en ligne, changer CACHE_NAME : c'est ce qui fait installer le
 // nouveau service worker sur les téléphones et supprimer les anciens caches.
-const CACHE_NAME = 'suncast-v4';
+const CACHE_NAME = 'suncast-v5';
 
 // Le code de l'app (tout est dans index.html). Réseau d'abord, pour qu'une mise
 // en ligne arrive au prochain lancement, avec repli sur le cache hors ligne.
@@ -24,6 +24,8 @@ const STATIC = [
   './images/android-chrome-192x192.png',
   './images/android-chrome-512x512.png',
   './images/logo-nuxo.svg',
+  './fonts/outfit-normal-latin-1.woff2',
+  './fonts/playfair-display-normal-latin-3.woff2',
 ];
 
 // Données en direct : jamais servies par le cache du service worker. Une
@@ -35,9 +37,6 @@ const NETWORK_ONLY_HOSTS = [
   'www.openstreetmap.org',
   'tile.openstreetmap.org',
 ];
-
-// Polices Google : changent rarement, cache d'abord une fois téléchargées.
-const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 
 const NETWORK_TIMEOUT_MS = 4000;
 
@@ -113,11 +112,6 @@ self.addEventListener('fetch', event => {
   try { url = new URL(request.url); } catch (e) { return; }
 
   if (NETWORK_ONLY_HOSTS.includes(url.hostname)) return;
-
-  if (FONT_HOSTS.includes(url.hostname)) {
-    event.respondWith(cacheFirst(request));
-    return;
-  }
 
   // Tout autre domaine tiers : le navigateur s'en charge, sans cache du SW.
   if (url.origin !== self.location.origin) return;
